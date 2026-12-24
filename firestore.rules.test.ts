@@ -11,7 +11,7 @@ test('default-deny catch-all rule is defined', () => {
 });
 
 test('single-owner OWNER_UID lock checks verified email and blocks placeholder', () => {
-  assert.match(rules, /function ownerUid\(\)\s*\{\s*return 'REPLACE_WITH_YOUR_OWNER_UID';\s*\}/);
+  assert.match(rules, /function ownerUid\(\)\s*\{\s*return 'Cg3zFbzyqDUgPr8kRJO2I0vASu72';\s*\}/);
   assert.match(rules, /request\.auth\.token\.email_verified == true/);
   assert.match(rules, /ownerUid\(\) != 'REPLACE_WITH_YOUR_OWNER_UID'/);
   assert.match(rules, /request\.auth\.uid == ownerUid\(\)/);

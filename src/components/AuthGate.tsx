@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth';
 import type { AppLanguage, ThemeMode } from '../types/models';
 import { getT } from '../i18n/translations';
 import { buttonPrimaryClass, buttonSecondaryClass } from './ui/Primitives';
+import authSanctuaryImg from '../assets/images/lifeos_auth_sanctuary_1798105914998.jpg';
 
 interface AuthGateProps {
   mode: 'signed_out' | 'setup_required' | 'access_denied' | 'email_unverified';
@@ -18,7 +19,7 @@ interface AuthGateProps {
   onToggleLang: () => void;
 }
 
-const AUTH_IMAGE = '/src/assets/images/lifeos_auth_sanctuary_1798105914998.jpg';
+const AUTH_IMAGE = authSanctuaryImg;
 
 export function AuthGate({
   mode,
