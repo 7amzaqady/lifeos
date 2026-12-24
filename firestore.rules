@@ -12,7 +12,7 @@ service cloud.firestore {
     // (shown in the app's first-time setup screen after Google Sign-In),
     // and also update src/config/owner.ts to the exact same UID.
     function ownerUid() {
-      return 'REPLACE_WITH_YOUR_OWNER_UID';
+      return 'Cg3zFbzyqDUgPr8kRJO2I0vASu72';
     }
 
     function incoming() {
