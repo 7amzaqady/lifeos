@@ -7,7 +7,7 @@
  * 3. Replace OWNER_UID below AND in firestore.rules with your exact UID.
  * 4. Redeploy firestore.rules.
  */
-export const OWNER_UID_PLACEHOLDER = 'REPLACE_WITH_YOUR_OWNER_UID';
+export const OWNER_UID_PLACEHOLDER = 'Cg3zFbzyqDUgPr8kRJO2I0vASu72';
 
 export const OWNER_UID: string = OWNER_UID_PLACEHOLDER;
 
