@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f0eee8;
+  --bg-surface-hover: #eae7df;
+  --border-subtle: #e3dfd6;
+  --border-strong: #cbc6ba;
+  --text-primary: #1a1f1c;
+  --text-secondary: #535c56;
+  --text-muted: #6f7872;
+  --accent-primary: #1f5a4e;
+  --accent-primary-hover: #17453c;
+  --accent-primary-soft: #e6f0ed;
+  --accent-primary-text: #ffffff;
+  --area-quran: #1f6b57;
+  --area-prayer: #3b5387;
+  --area-study: #9f6318;
+  --area-fitness: #9c4639;
+  --area-skills: #6a4b82;
+  --status-done: #1f6b57;
+  --status-missed: #a34135;
+  --status-warn: #9f6318;
+  --status-untracked: #6f7872;
+  --font-display: "IBM Plex Sans Arabic", "Cairo", sans-serif;
+  --font-sans: "Cairo", "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.dark {
+  --bg-canvas: #0f1211;
+  --bg-surface: #161b19;
+  --bg-surface-muted: #1e2421;
+  --bg-surface-hover: #262e2a;
+  --border-subtle: #28312c;
+  --border-strong: #39453e;
+  --text-primary: #edf1ee;
+  --text-secondary: #b0bab3;
+  --text-muted: #8b968e;
+  --accent-primary: #3ea58d;
+  --accent-primary-hover: #4db89f;
+  --accent-primary-soft: #1a2e28;
+  --accent-primary-text: #0b1411;
+  --area-quran: #45a88d;
+  --area-prayer: #6d8fd1;
+  --area-study: #d49642;
+  --area-fitness: #d47264;
+  --area-skills: #a584c4;
+  --status-done: #45a88d;
+  --status-missed: #d47264;
+  --status-warn: #d49642;
+  --status-untracked: #8b968e;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-soft: var(--accent-primary-soft);
+  --color-accent-ink: var(--accent-primary-text);
+  --color-quran: var(--area-quran);
+  --color-prayer: var(--area-prayer);
+  --color-study: var(--area-study);
+  --color-fitness: var(--area-fitness);
+  --color-skills: var(--area-skills);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.dark body {
+  letter-spacing: 0.005em;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}

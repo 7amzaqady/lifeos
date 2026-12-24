@@ -1,0 +1,6 @@
+{
+  "name": "MY LIFE OS",
+  "description": "نظام شخصي خاص لإدارة الحياة اليومية والعادات والقرآن والصلاة والدراسة واللياقة والمهارات والأهداف والتحليلات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

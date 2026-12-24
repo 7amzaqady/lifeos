@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Single-owner user profile and application preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "showHijri": { "type": "boolean" },
+        "weekStart": { "type": "string", "enum": ["monday", "saturday", "sunday"] },
+        "quranDailyTarget": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "timezone", "language", "theme", "showHijri", "weekStart", "quranDailyTarget", "createdAt", "updatedAt"]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Daily snapshot record keyed by YYYY-MM-DD in local timezone.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "focusTaskIds": { "type": "array", "description": "Up to 3 priority task IDs for the day" },
+        "focusTitles": { "type": "array", "description": "Up to 3 manual focus text items" },
+        "reflectionNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "focusTaskIds", "focusTitles", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Daily or recurring personal task with explicit 3-state status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "dueDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "estimatedMinutes": { "type": "number" },
+        "recurrence": { "type": "string", "enum": ["none", "daily", "weekdays", "weekly"] },
+        "recurrenceGroupId": { "type": "string", "maxLength": 128 },
+        "templateId": { "type": "string", "maxLength": 128 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "dueDate", "priority", "status", "recurrence", "createdAt", "updatedAt"]
+    },
+    "TaskTemplate": {
+      "title": "TaskTemplate",
+      "description": "Reusable template for quickly creating recurring or daily tasks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "estimatedMinutes": { "type": "number" },
+        "recurrence": { "type": "string", "enum": ["none", "daily", "weekdays", "weekly"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "priority", "recurrence", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Custom trackable habit definition.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 600 },
+        "frequency": { "type": "string", "enum": ["daily", "weekly"] },
+        "targetCount": { "type": "number" },
+        "reminderTime": { "type": "string", "maxLength": 10 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "frequency", "targetCount", "active", "createdAt", "updatedAt"]
+    },
+    "HabitEntry": {
+      "title": "HabitEntry",
+      "description": "Historical daily completion record for a habit.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "habitId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "habitId", "dateKey", "status", "createdAt", "updatedAt"]
+    },
+    "PrayerLog": {
+      "title": "PrayerLog",
+      "description": "Daily 5-prayer log keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "fajr": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "dhuhr": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "asr": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "maghrib": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "isha": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "fajr", "dhuhr", "asr", "maghrib", "isha", "createdAt", "updatedAt"]
+    },
+    "QuranLog": {
+      "title": "QuranLog",
+      "description": "Daily Quran reading and memorization session record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "surahName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "surahNumber": { "type": "number" },
+        "pages": { "type": "number" },
+        "verses": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "memorizationNote": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "surahName", "pages", "durationMinutes", "createdAt", "updatedAt"]
+    },
+    "StudySubject": {
+      "title": "StudySubject",
+      "description": "Academic or personal study subject.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "weeklyGoalHours": { "type": "number" },
+        "color": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "weeklyGoalHours", "color", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Recorded study session or assignment entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "startTime": { "type": "string", "maxLength": 40 },
+        "durationMinutes": { "type": "number" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": { "type": "string", "enum": ["session", "assignment"] },
+        "status": { "type": "string", "enum": ["completed", "not_completed", "untracked"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "subjectId", "subjectName", "durationMinutes", "topic", "kind", "status", "createdAt", "updatedAt"]
+    },
+    "FitnessSession": {
+      "title": "FitnessSession",
+      "description": "Well-being and physical activity session (no weight/calorie tracking).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "activityType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "durationMinutes": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "activityType", "durationMinutes", "createdAt", "updatedAt"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Personal skill being developed over time.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "objective": { "type": "string", "maxLength": 500 },
+        "startDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "targetDate": { "type": "string", "maxLength": 10 },
+        "progressPercent": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "resources": { "type": "array", "description": "Up to 20 useful links" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "startDate", "progressPercent", "status", "resources", "createdAt", "updatedAt"]
+    },
+    "SkillSession": {
+      "title": "SkillSession",
+      "description": "Learning session logged toward a skill.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillName": { "type": "string", "maxLength": 140 },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "durationMinutes": { "type": "number" },
+        "whatLearned": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "skillId", "skillName", "dateKey", "durationMinutes", "whatLearned", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Personal goal with horizon, progress, and milestones.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "horizon": { "type": "string", "enum": ["daily", "weekly", "monthly", "long_term"] },
+        "category": { "type": "string", "maxLength": 60 },
+        "startDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "targetDate": { "type": "string", "maxLength": 10 },
+        "progressPercent": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "linkedArea": { "type": "string", "enum": ["none", "quran", "prayer", "study", "fitness", "skills", "tasks"] },
+        "targetMetricValue": { "type": "number" },
+        "milestones": { "type": "array", "description": "Up to 25 milestones" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "horizon", "category", "startDate", "progressPercent", "status", "linkedArea", "milestones", "createdAt", "updatedAt"]
+    },
+    "WeeklyReview": {
+      "title": "WeeklyReview",
+      "description": "Saved Monday-to-Sunday weekly review and reflection.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weekEnd": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "achievements": { "type": "string", "maxLength": 3000 },
+        "lessonsLearned": { "type": "string", "maxLength": 3000 },
+        "improvements": { "type": "string", "maxLength": 3000 },
+        "biggestChallenge": { "type": "string", "maxLength": 3000 },
+        "nextWeekPriorities": { "type": "array", "description": "Up to 3 priorities" },
+        "ratings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "weekKey", "weekEnd", "nextWeekPriorities", "ratings", "createdAt", "updatedAt"]
+    },
+    "MonthlyReview": {
+      "title": "MonthlyReview",
+      "description": "Saved monthly review and reflection keyed by YYYY-MM.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "whatChanged": { "type": "string", "maxLength": 3000 },
+        "accomplishments": { "type": "string", "maxLength": 3000 },
+        "lessonsLearned": { "type": "string", "maxLength": 3000 },
+        "consistentHabits": { "type": "string", "maxLength": 3000 },
+        "changesForNextMonth": { "type": "string", "maxLength": 3000 },
+        "nextMonthGoals": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "monthKey", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private personal journal entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "body": { "type": "string", "maxLength": 10000 },
+        "achievements": { "type": "string", "maxLength": 3000 },
+        "lessonsLearned": { "type": "string", "maxLength": 3000 },
+        "reflection": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "title", "body", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner profile and preferences document"
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Daily focus and reflection metadata keyed by local YYYY-MM-DD"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Daily and recurring tasks"
+    },
+    "/users/{userId}/taskTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/TaskTemplate" },
+      "description": "Reusable task templates"
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "Custom habit definitions"
+    },
+    "/users/{userId}/habitEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/HabitEntry" },
+      "description": "Historical daily habit entries"
+    },
+    "/users/{userId}/prayerLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/PrayerLog" },
+      "description": "Daily 5-prayer status records"
+    },
+    "/users/{userId}/quranLogs/{logId}": {
+      "schema": { "$ref": "#/entities/QuranLog" },
+      "description": "Quran reading and memorization logs"
+    },
+    "/users/{userId}/studySubjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/StudySubject" },
+      "description": "Study subjects"
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Study sessions and assignments"
+    },
+    "/users/{userId}/fitnessSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FitnessSession" },
+      "description": "Physical activity and well-being sessions"
+    },
+    "/users/{userId}/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Skills being developed"
+    },
+    "/users/{userId}/skillSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SkillSession" },
+      "description": "Skill learning sessions"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "Goals across daily/weekly/monthly/long-term horizons"
+    },
+    "/users/{userId}/weeklyReviews/{weekKey}": {
+      "schema": { "$ref": "#/entities/WeeklyReview" },
+      "description": "Saved weekly reviews keyed by Monday YYYY-MM-DD"
+    },
+    "/users/{userId}/monthlyReviews/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthlyReview" },
+      "description": "Saved monthly reviews keyed by YYYY-MM"
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Private daily journal entries"
+    }
+  }
+}
